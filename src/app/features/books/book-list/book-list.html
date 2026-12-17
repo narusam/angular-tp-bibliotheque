@@ -1,0 +1,128 @@
+<app-page-header title="Livres" icon="menu_book">
+  <span subtitle>{{ page().total }} livre(s) trouvé(s)</span>
+  @if (auth.isLibrarian()) {
+    <a mat-flat-button routerLink="/books/new">
+      <mat-icon>add</mat-icon>
+      Nouveau livre
+    </a>
+  }
+</app-page-header>
+
+<!-- Parent → enfant : [value] ; enfant → parent : (valueChange) -->
+<app-book-filters [value]="filters()" (valueChange)="onFiltersChange($event)" />
+
+<div class="table-wrapper">
+  @if (loading()) {
+    <div class="loading-overlay"><mat-spinner diameter="40" /></div>
+  }
+
+  <!--
+    mat-table reçoit les données via [dataSource]. Ici un simple tableau : la pagination et
+    le tri sont faits par le serveur. (matSortChange) nous prévient quand l'utilisateur clique
+    sur un en-tête de colonne.
+  -->
+  <table
+    mat-table
+    [dataSource]="page().items"
+    matSort
+    [matSortActive]="sort().active"
+    [matSortDirection]="sort().direction"
+    (matSortChange)="onSort($event)"
+  >
+    <!-- Chaque colonne : un en-tête (*matHeaderCellDef) et une cellule (*matCellDef). -->
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Titre</th>
+      <td mat-cell *matCellDef="let book">
+        <div class="title">{{ book.title }}</div>
+        <div class="muted">{{ book.author | fullName }}</div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="genre">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Genre</th>
+      <td mat-cell *matCellDef="let book">{{ book.genre | genreLabel }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="publicationYear">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Année</th>
+      <td mat-cell *matCellDef="let book">{{ book.publicationYear }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="availableCopies">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Disponibilité</th>
+      <td mat-cell *matCellDef="let book">
+        <span class="availability" [class.availability--none]="book.availableCopies === 0">
+          {{ book.availableCopies }} / {{ book.totalCopies }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="list">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let book">
+        <button
+          mat-icon-button
+          (click)="toggleReadingList(book, $event)"
+          [matTooltip]="readingList.has(book.id) ? 'Retirer de ma liste' : 'Ajouter à ma liste'"
+          [attr.aria-label]="
+            readingList.has(book.id) ? 'Retirer de ma liste' : 'Ajouter à ma liste'
+          "
+        >
+          <mat-icon [class.in-list]="readingList.has(book.id)">
+            {{ readingList.has(book.id) ? 'bookmark_added' : 'bookmark_add' }}
+          </mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let book" class="actions">
+        <a
+          mat-icon-button
+          [routerLink]="['/books', book.id, 'edit']"
+          (click)="$event.stopPropagation()"
+          matTooltip="Modifier"
+          aria-label="Modifier"
+        >
+          <mat-icon>edit</mat-icon>
+        </a>
+        <button
+          mat-icon-button
+          class="danger"
+          (click)="remove(book, $event)"
+          matTooltip="Supprimer"
+          aria-label="Supprimer"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr
+      mat-row
+      *matRowDef="let book; columns: columns()"
+      class="clickable"
+      (click)="open(book)"
+    ></tr>
+
+    <!-- Ligne affichée quand il n'y a aucune donnée. -->
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="columns().length">
+        @if (!loading()) {
+          <app-empty-state message="Aucun livre ne correspond à ces filtres." icon="search_off" />
+        }
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [length]="page().total"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[5, 10, 25]"
+    (page)="onPage($event)"
+    showFirstLastButtons
+  />
+</div>

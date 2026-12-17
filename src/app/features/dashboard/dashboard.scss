@@ -1,0 +1,23 @@
+.charts {
+  margin-top: 1.25rem;
+}
+
+.charts-placeholder {
+  margin-top: 1.25rem;
+  min-height: 320px;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  font: var(--mat-sys-body-small);
+}
+
+.late {
+  color: var(--app-danger);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}

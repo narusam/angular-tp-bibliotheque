@@ -1,0 +1,111 @@
+<app-page-header [title]="isEdit() ? 'Modifier le livre' : 'Nouveau livre'" icon="edit_note">
+  <span subtitle>Les champs marqués * sont obligatoires.</span>
+</app-page-header>
+
+<!--
+  [formGroup] relie la balise <form> au FormGroup du composant.
+  (ngSubmit) est déclenché par le bouton type="submit" ET par la touche Entrée.
+-->
+<form [formGroup]="form" (ngSubmit)="save()" class="form">
+  <section class="panel">
+    <h2 class="panel__title">Informations</h2>
+
+    <mat-form-field>
+      <mat-label>Titre</mat-label>
+      <input matInput formControlName="title" required />
+      <mat-error>{{ errorMessage(form.controls.title) }}</mat-error>
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field>
+        <mat-label>ISBN</mat-label>
+        <input matInput formControlName="isbn" placeholder="978-2-07-036822-8" required />
+        @if (isbnPending()) {
+          <mat-spinner matSuffix diameter="18" />
+        }
+        <mat-hint>Vérifié auprès du serveur (validateur asynchrone)</mat-hint>
+        <mat-error>{{ errorMessage(form.controls.isbn) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Auteur</mat-label>
+        <mat-select formControlName="authorId" required>
+          @for (author of authors(); track author.id) {
+            <mat-option [value]="author.id">{{ author | fullName: 'reverse' }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ errorMessage(form.controls.authorId) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field>
+        <mat-label>Genre</mat-label>
+        <mat-select formControlName="genre" required>
+          @for (genre of genres; track genre) {
+            <mat-option [value]="genre">{{ genre | genreLabel }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ errorMessage(form.controls.genre) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Année de publication</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="publicationYear"
+          [max]="currentYear"
+          required
+        />
+        <mat-error>{{ errorMessage(form.controls.publicationYear) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Nombre de pages</mat-label>
+        <input matInput type="number" formControlName="pages" required />
+        <mat-error>{{ errorMessage(form.controls.pages) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field>
+      <mat-label>Résumé</mat-label>
+      <textarea matInput formControlName="summary" rows="4"></textarea>
+      <mat-hint align="end">{{ summaryLength() }} / 500</mat-hint>
+      <mat-error>{{ errorMessage(form.controls.summary) }}</mat-error>
+    </mat-form-field>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title">Stock</h2>
+    <div class="form-row">
+      <mat-form-field>
+        <mat-label>Exemplaires au total</mat-label>
+        <input matInput type="number" formControlName="totalCopies" required />
+        <mat-error>{{ errorMessage(form.controls.totalCopies) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Exemplaires disponibles</mat-label>
+        <input matInput type="number" formControlName="availableCopies" required />
+        <mat-error>{{ errorMessage(form.controls.availableCopies) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Erreur du validateur de GROUPE : elle est sur le form, pas sur un champ. -->
+    @if (form.hasError('copiesExceeded') && form.controls.availableCopies.touched) {
+      <p class="group-error">
+        <mat-icon>error</mat-icon>
+        Il ne peut pas y avoir plus d'exemplaires disponibles que d'exemplaires au total.
+      </p>
+    }
+  </section>
+
+  <div class="form-actions">
+    <a mat-button [routerLink]="isEdit() ? ['/books', book()!.id] : ['/books']">Annuler</a>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      <mat-icon>save</mat-icon>
+      {{ isEdit() ? 'Enregistrer' : 'Créer le livre' }}
+    </button>
+  </div>
+</form>

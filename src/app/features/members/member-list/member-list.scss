@@ -1,0 +1,59 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.search {
+  flex: 1 1 260px;
+}
+
+.container {
+  background: transparent;
+  min-height: 560px;
+}
+
+.drawer {
+  width: min(380px, 90vw);
+  border-radius: var(--app-radius);
+  border: 1px solid var(--mat-sys-outline-variant);
+  margin-left: 1rem;
+}
+
+tr.selected {
+  background: var(--mat-sys-secondary-container);
+}
+
+.type {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  background: var(--mat-sys-surface-container-high);
+}
+
+.type[data-type='PREMIUM'] {
+  color: var(--mat-sys-on-tertiary-container);
+  background: var(--mat-sys-tertiary-container);
+}
+
+.type[data-type='ETUDIANT'] {
+  color: var(--mat-sys-on-primary-container);
+  background: var(--mat-sys-primary-container);
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.inactive {
+  vertical-align: middle;
+  color: var(--app-danger);
+}
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+}

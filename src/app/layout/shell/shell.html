@@ -1,0 +1,98 @@
+<mat-sidenav-container class="shell">
+  <!-- Menu latéral. `[opened]` et `[mode]` sont liés à des signals : ils suivent la taille d'écran. -->
+  <mat-sidenav class="shell__nav" [mode]="sidenavMode()" [opened]="!isHandset()">
+    <div class="shell__brand">
+      <mat-icon>local_library</mat-icon>
+      <span class="brand">Bibliothèque</span>
+    </div>
+
+    <mat-nav-list>
+      @for (item of navItems; track item.path) {
+        <!--
+          routerLinkActive ajoute la classe CSS quand l'URL courante commence par item.path.
+          #rla="routerLinkActive" donne accès à son état (rla.isActive) dans le template.
+        -->
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          #rla="routerLinkActive"
+          [activated]="rla.isActive"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+          @if (item.path === '/reading-list' && readingList.count() > 0) {
+            <span matListItemMeta class="shell__count">{{ readingList.count() }}</span>
+          }
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="shell__role muted">
+      <mat-icon>{{ auth.isLibrarian() ? 'badge' : 'person' }}</mat-icon>
+      {{ auth.isLibrarian() ? 'Bibliothécaire' : 'Lecteur' }}
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell__content">
+    <mat-toolbar class="shell__toolbar">
+      @if (isHandset()) {
+        <button mat-icon-button (click)="toggleNav()" aria-label="Ouvrir le menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="spacer"></span>
+
+      <!-- Le badge lit le même service que la table des livres : ils restent synchronisés. -->
+      <a
+        mat-icon-button
+        routerLink="/reading-list"
+        matTooltip="Ma liste de lecture"
+        aria-label="Ma liste de lecture"
+      >
+        <mat-icon
+          [matBadge]="readingList.count()"
+          [matBadgeHidden]="readingList.count() === 0"
+          matBadgeSize="small"
+          aria-hidden="false"
+          >bookmarks</mat-icon
+        >
+      </a>
+
+      <button
+        mat-icon-button
+        (click)="theme.toggle()"
+        [matTooltip]="theme.mode() === 'dark' ? 'Mode clair' : 'Mode sombre'"
+        aria-label="Changer de thème"
+      >
+        <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="Compte">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div class="shell__menu-header">
+          Connecté en tant que
+          <strong>{{ auth.isLibrarian() ? 'bibliothécaire' : 'lecteur' }}</strong>
+        </div>
+        <mat-divider />
+        <button mat-menu-item (click)="auth.switchRole()">
+          <mat-icon>swap_horiz</mat-icon>
+          Passer en {{ auth.isLibrarian() ? 'lecteur' : 'bibliothécaire' }}
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <!-- Barre de progression globale, pilotée par loadingInterceptor. -->
+    <div class="shell__progress">
+      @if (loading.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </div>
+
+    <main class="shell__main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

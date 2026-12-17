@@ -1,0 +1,99 @@
+@let b = book();
+<!-- @let déclare une variable locale de template : évite de répéter book() partout. -->
+
+<nav class="breadcrumb muted"><a routerLink="/books">Livres</a> / {{ b.title }}</nav>
+
+<div class="layout">
+  <!-- PANNEAU 1 : fiche principale -->
+  <section class="panel hero">
+    <div class="cover" [attr.data-genre]="b.genre">
+      <span>{{ initials() }}</span>
+    </div>
+    <div class="hero__body">
+      <h1>{{ b.title }}</h1>
+      @if (b.author) {
+        <p class="author">
+          par <a [routerLink]="['/authors', b.author.id]">{{ b.author | fullName }}</a>
+        </p>
+      }
+      <mat-chip-set>
+        <mat-chip>{{ b.genre | genreLabel }}</mat-chip>
+        <mat-chip>{{ b.publicationYear }}</mat-chip>
+        <mat-chip>{{ b.pages }} pages</mat-chip>
+      </mat-chip-set>
+      <p class="muted">ISBN {{ b.isbn }}</p>
+
+      <div class="hero__actions">
+        <button mat-stroked-button (click)="readingList.toggle(b)">
+          <mat-icon>{{ readingList.has(b.id) ? 'bookmark_remove' : 'bookmark_add' }}</mat-icon>
+          {{ readingList.has(b.id) ? 'Retirer de ma liste' : 'Ajouter à ma liste' }}
+        </button>
+        @if (auth.isLibrarian()) {
+          <a
+            mat-flat-button
+            routerLink="/loans/new"
+            [queryParams]="{ bookId: b.id }"
+            [disabled]="b.availableCopies === 0"
+          >
+            <mat-icon>outbox</mat-icon>
+            Prêter
+          </a>
+          <a mat-button [routerLink]="['/books', b.id, 'edit']">
+            <mat-icon>edit</mat-icon>
+            Modifier
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PANNEAU 2 : disponibilité -->
+  <section class="panel">
+    <h2 class="panel__title"><mat-icon>inventory_2</mat-icon> Exemplaires</h2>
+    <app-donut-chart [data]="availability()" centerLabel="exemplaires" />
+  </section>
+
+  <!-- PANNEAU 3 : onglets -->
+  <section class="panel tabs">
+    <mat-tab-group animationDuration="150ms">
+      <mat-tab label="Résumé">
+        <p class="summary">{{ b.summary }}</p>
+      </mat-tab>
+
+      <mat-tab [label]="'Historique des prêts (' + loans().length + ')'">
+        @if (loans().length) {
+          <mat-list>
+            @for (loan of loans(); track loan.id) {
+              <mat-list-item>
+                <mat-icon matListItemIcon>person</mat-icon>
+                <span matListItemTitle>{{ loan.member | fullName }}</span>
+                <span matListItemLine>
+                  du {{ loan.loanDate | date: 'dd/MM/yyyy' }} au
+                  {{ loan.dueDate | date: 'dd/MM/yyyy' }}
+                </span>
+                <app-loan-status-chip matListItemMeta [status]="loan.effective" />
+              </mat-list-item>
+            }
+          </mat-list>
+        } @else {
+          <app-empty-state message="Ce livre n'a jamais été emprunté." icon="history" />
+        }
+      </mat-tab>
+
+      <mat-tab label="Du même auteur">
+        <!-- Le contenu d'un onglet peut être chargé à la demande avec <ng-template matTabContent>. -->
+        <ng-template matTabContent>
+          @for (other of sameAuthor(); track other.id) {
+            <a class="other" [routerLink]="['/books', other.id]">
+              <mat-icon>auto_stories</mat-icon>
+              <span>{{ other.title }}</span>
+              <span class="muted">{{ other.publicationYear }}</span>
+            </a>
+          } @empty {
+            <app-empty-state message="Pas d'autre livre de cet auteur." icon="person_search" />
+          }
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  </section>
+</div>

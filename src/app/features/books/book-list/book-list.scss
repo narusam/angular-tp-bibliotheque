@@ -1,0 +1,34 @@
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--mat-sys-surface) 60%, transparent);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.availability {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  color: var(--app-success);
+  background: color-mix(in srgb, var(--app-success) 14%, transparent);
+}
+
+.availability--none {
+  color: var(--app-danger);
+  background: color-mix(in srgb, var(--app-danger) 14%, transparent);
+}
+
+.in-list {
+  color: var(--mat-sys-tertiary);
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
