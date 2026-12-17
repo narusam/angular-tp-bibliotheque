@@ -1,0 +1,87 @@
+<app-page-header title="Tableau de bord" icon="dashboard">
+  <span subtitle
+    >Vue d'ensemble de la bibliothèque, aujourd'hui {{ today | date: 'EEEE d MMMM' }}</span
+  >
+</app-page-header>
+
+@if (stats(); as s) {
+  <!-- Ligne d'indicateurs : 5 composants de présentation alimentés par des input(). -->
+  <div class="grid grid--stats">
+    <app-stat-card
+      label="Livres au catalogue"
+      [value]="s.books"
+      icon="menu_book"
+      [hint]="s.copies + ' exemplaires'"
+    />
+    <app-stat-card
+      label="Emprunts en cours"
+      [value]="s.active"
+      icon="swap_horiz"
+      tone="success"
+      [hint]="s.occupancy + ' % du stock sorti'"
+    />
+    <app-stat-card
+      label="Retards"
+      [value]="s.late"
+      icon="schedule"
+      tone="danger"
+      hint="à relancer"
+    />
+    <app-stat-card label="Membres actifs" [value]="s.members" icon="group" tone="warning" />
+  </div>
+
+  <!--
+    @defer : le code des graphiques n'est téléchargé et affiché que lorsque ce bloc entre
+    dans la zone visible (on viewport). @placeholder s'affiche en attendant.
+    Ouvre l'onglet Réseau des DevTools : un chunk supplémentaire est chargé à ce moment-là.
+  -->
+  @defer (on viewport) {
+    <div class="grid grid--2 charts">
+      <section class="panel">
+        <h2 class="panel__title"><mat-icon>bar_chart</mat-icon> Emprunts par mois</h2>
+        <app-bar-chart [data]="loansPerMonth()" ariaLabel="Emprunts sur les 6 derniers mois" />
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><mat-icon>donut_large</mat-icon> Livres par genre</h2>
+        <!-- (sliceClick) : l'enfant prévient le parent du genre cliqué. -->
+        <app-donut-chart
+          [data]="booksByGenre()"
+          centerLabel="livres"
+          (sliceClick)="openGenre($event)"
+        />
+        <p class="muted hint">Clique sur un genre pour filtrer la liste des livres.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title"><mat-icon>trending_up</mat-icon> Top 5 des livres empruntés</h2>
+        <app-bar-chart [data]="topBooks()" ariaLabel="Livres les plus empruntés" />
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title">
+          <mat-icon>warning</mat-icon> Retards
+          <span class="spacer"></span>
+          <a mat-button routerLink="/loans">Tout voir</a>
+        </h2>
+        <mat-list>
+          @for (loan of lateLoans().slice(0, 5); track loan.id) {
+            <mat-list-item>
+              <mat-icon matListItemIcon class="late">schedule</mat-icon>
+              <span matListItemTitle>{{ loan.book?.title }}</span>
+              <span matListItemLine>
+                {{ loan.member | fullName }} · prévu le {{ loan.dueDate | date: 'dd/MM' }}
+              </span>
+            </mat-list-item>
+          } @empty {
+            <p class="muted">Aucun retard 🎉</p>
+          }
+        </mat-list>
+      </section>
+    </div>
+  } @placeholder {
+    <div class="charts-placeholder panel">Graphiques…</div>
+  }
+} @else {
+  <div class="loading"><mat-spinner diameter="48" /></div>
+}

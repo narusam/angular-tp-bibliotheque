@@ -1,0 +1,112 @@
+<app-page-header title="Nouvel emprunt" icon="outbox">
+  <span subtitle>Trois étapes : membre, livre, dates.</span>
+</app-page-header>
+
+<!--
+  [linear]="true" : impossible d'aller à l'étape suivante si l'étape courante est invalide.
+  [stepControl] indique au stepper quel FormGroup valide chaque étape.
+-->
+<mat-stepper linear #stepper class="panel" orientation="horizontal">
+  <mat-step [stepControl]="memberStep" label="Membre">
+    <form [formGroup]="memberStep" class="step">
+      <mat-form-field>
+        <mat-label>Rechercher un membre</mat-label>
+        <mat-icon matPrefix>person_search</mat-icon>
+        <input matInput formControlName="member" [matAutocomplete]="memberAuto" />
+        <mat-autocomplete #memberAuto="matAutocomplete" [displayWith]="displayMember">
+          @for (m of memberOptions(); track m.id) {
+            <mat-option [value]="m" [disabled]="!m.active">
+              {{ m | fullName }} <span class="muted">· {{ m.email }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-error>{{ errorMessage(memberStep.controls.member) }}</mat-error>
+      </mat-form-field>
+      <div class="step__actions">
+        <button mat-flat-button matStepperNext type="button">Suivant</button>
+      </div>
+    </form>
+  </mat-step>
+
+  <mat-step [stepControl]="bookStep" label="Livre">
+    <form [formGroup]="bookStep" class="step">
+      <mat-form-field>
+        <mat-label>Rechercher un livre</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput formControlName="book" [matAutocomplete]="bookAuto" />
+        <mat-autocomplete #bookAuto="matAutocomplete" [displayWith]="displayBook">
+          @for (b of bookOptions(); track b.id) {
+            <mat-option [value]="b" [disabled]="b.availableCopies === 0">
+              {{ b.title }}
+              <span class="muted">· {{ b.availableCopies }} dispo.</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-error>{{ errorMessage(bookStep.controls.book) }}</mat-error>
+      </mat-form-field>
+      <div class="step__actions">
+        <button mat-button matStepperPrevious type="button">Retour</button>
+        <button mat-flat-button matStepperNext type="button">Suivant</button>
+      </div>
+    </form>
+  </mat-step>
+
+  <mat-step [stepControl]="datesStep" label="Dates">
+    <form [formGroup]="datesStep" class="step">
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Date d'emprunt</mat-label>
+          <input matInput [matDatepicker]="loanPicker" formControlName="loanDate" [max]="today" />
+          <mat-datepicker-toggle matIconSuffix [for]="loanPicker" />
+          <mat-datepicker #loanPicker />
+          <mat-error>{{ errorMessage(datesStep.controls.loanDate) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Retour prévu</mat-label>
+          <input
+            matInput
+            [matDatepicker]="duePicker"
+            formControlName="dueDate"
+            [min]="loanDate()"
+            [max]="maxDueDate()"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="duePicker" />
+          <mat-datepicker #duePicker />
+          <mat-hint>60 jours maximum</mat-hint>
+          <mat-error>{{ errorMessage(datesStep.controls.dueDate) }}</mat-error>
+        </mat-form-field>
+      </div>
+      @if (datesStep.hasError('dateOrder')) {
+        <p class="group-error">La date de retour doit être après la date d'emprunt.</p>
+      }
+      <div class="step__actions">
+        <button mat-button matStepperPrevious type="button">Retour</button>
+        <button mat-flat-button matStepperNext type="button">Suivant</button>
+      </div>
+    </form>
+  </mat-step>
+
+  <mat-step label="Confirmation">
+    <div class="step">
+      <dl class="recap">
+        <dt>Membre</dt>
+        <dd>{{ selectedMember() | fullName }}</dd>
+        <dt>Livre</dt>
+        <dd>{{ selectedBook()?.title }}</dd>
+        <dt>Période</dt>
+        <dd>
+          du {{ datesStep.controls.loanDate.value | date: 'dd/MM/yyyy' }} au
+          {{ datesStep.controls.dueDate.value | date: 'dd/MM/yyyy' }}
+        </dd>
+      </dl>
+      <div class="step__actions">
+        <button mat-button matStepperPrevious type="button">Retour</button>
+        <button mat-flat-button (click)="submit()" [disabled]="saving()">
+          <mat-icon>check</mat-icon>
+          Valider l'emprunt
+        </button>
+      </div>
+    </div>
+  </mat-step>
+</mat-stepper>

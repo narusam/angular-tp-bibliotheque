@@ -1,0 +1,110 @@
+<app-page-header [title]="isEdit() ? 'Modifier le membre' : 'Nouveau membre'" icon="badge" />
+
+<form [formGroup]="form" (ngSubmit)="save()" class="form">
+  <section class="panel">
+    <h2 class="panel__title">Identité</h2>
+    <div class="form-row">
+      <mat-form-field>
+        <mat-label>Prénom</mat-label>
+        <input matInput formControlName="firstName" required />
+        <mat-error>{{ errorMessage(form.controls.firstName) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Nom</mat-label>
+        <input matInput formControlName="lastName" required />
+        <mat-error>{{ errorMessage(form.controls.lastName) }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field>
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" formControlName="email" required />
+        <mat-icon matSuffix>mail</mat-icon>
+        <mat-error>{{ errorMessage(form.controls.email) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Téléphone</mat-label>
+        <input matInput formControlName="phone" placeholder="06 12 34 56 78" required />
+        <mat-icon matSuffix>call</mat-icon>
+        <mat-error>{{ errorMessage(form.controls.phone) }}</mat-error>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title">Abonnement</h2>
+    <div class="form-row">
+      <!-- Datepicker : [matDatepicker] relie le champ au calendrier #picker. -->
+      <mat-form-field>
+        <mat-label>Membre depuis</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="memberSince" [max]="today" />
+        <mat-datepicker-toggle matIconSuffix [for]="picker" />
+        <mat-datepicker #picker />
+        <mat-hint>JJ/MM/AAAA</mat-hint>
+        <mat-error>{{ errorMessage(form.controls.memberSince) }}</mat-error>
+      </mat-form-field>
+
+      <div class="radio">
+        <label class="muted">Type d'abonnement</label>
+        <mat-radio-group formControlName="membershipType">
+          @for (type of membershipTypes; track type[0]) {
+            <mat-radio-button [value]="type[0]">{{ type[1] }}</mat-radio-button>
+          }
+        </mat-radio-group>
+      </div>
+    </div>
+    <mat-slide-toggle formControlName="active">Compte actif</mat-slide-toggle>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title">
+      Personnes à prévenir
+      <span class="spacer"></span>
+      <button mat-stroked-button type="button" (click)="addContact()">
+        <mat-icon>add</mat-icon> Ajouter
+      </button>
+    </h2>
+
+    <!--
+      formArrayName relie ce bloc au FormArray. Chaque ligne est un FormGroup repéré par
+      son INDEX : [formGroupName]="i".
+    -->
+    <div formArrayName="emergencyContacts">
+      @for (contact of contacts.controls; track contact; let i = $index) {
+        <div class="contact form-row" [formGroupName]="i">
+          <mat-form-field>
+            <mat-label>Nom</mat-label>
+            <input matInput formControlName="name" />
+            <mat-error>{{ errorMessage(contact.controls.name) }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Téléphone</mat-label>
+            <input matInput formControlName="phone" />
+            <mat-error>{{ errorMessage(contact.controls.phone) }}</mat-error>
+          </mat-form-field>
+          <button
+            mat-icon-button
+            type="button"
+            class="danger remove"
+            (click)="removeContact(i)"
+            matTooltip="Retirer"
+            aria-label="Retirer ce contact"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      } @empty {
+        <p class="muted">Aucune personne à prévenir.</p>
+      }
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a mat-button routerLink="/members">Annuler</a>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      <mat-icon>save</mat-icon>
+      Enregistrer
+    </button>
+  </div>
+</form>

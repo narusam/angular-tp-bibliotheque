@@ -1,28 +1,185 @@
-/* Styles globaux. Garde-les simples : le but des TP est Angular, pas le CSS. */
+/* ==========================================================================
+   Charte graphique de l'application
+   ==========================================================================
+   1. Thème Angular Material 3 (couleurs, typographie, densité)
+   2. Variables de la charte (rayons, couleurs des graphiques, statuts)
+   3. Styles globaux et petites classes utilitaires
+   ========================================================================== */
+
+@use '@angular/material' as mat;
+
+/* 1. Thème Material 3 ------------------------------------------------------
+   `mat.theme()` génère des variables CSS `--mat-sys-*` (couleurs, polices...)
+   utilisées par tous les composants Material ET par nos propres composants.
+   Avec `theme-type: color-scheme`, les couleurs utilisent la fonction CSS
+   `light-dark()` : changer `color-scheme` sur <html> (voir ThemeService) suffit
+   à passer en mode sombre, sans recharger de feuille de style. */
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: 'Inter, Roboto, sans-serif',
+        brand-family: "'DM Serif Display', Georgia, serif",
+      ),
+      density: 0,
+    )
+  );
+
+  /* Personnalisation fine d'un composant précis via ses « tokens ». */
+  @include mat.sidenav-overrides(
+    (
+      container-shape: 0,
+    )
+  );
+}
+
+/* 2. Variables de la charte ----------------------------------------------- */
+:root {
+  --app-radius: 16px;
+  --app-max-width: 1280px;
+
+  /* Couleurs sémantiques (s'adaptent au mode sombre grâce à light-dark). */
+  --app-success: light-dark(#1b8a5a, #5fd49b);
+  --app-warning: light-dark(#b26a00, #ffb95c);
+  --app-danger: light-dark(#c62828, #ff8a80);
+
+  /* Palette des graphiques : contrastée et lisible dans les deux modes. */
+  --app-chart-1: light-dark(#2f6fde, #8ab4ff);
+  --app-chart-2: light-dark(#e07a1f, #ffb36b);
+  --app-chart-3: light-dark(#1b9e77, #5fd4b0);
+  --app-chart-4: light-dark(#8e44ad, #d1a3f0);
+  --app-chart-5: light-dark(#d81b60, #ff8fb5);
+  --app-chart-6: light-dark(#00897b, #4fd1c5);
+  --app-chart-7: light-dark(#6d4c41, #c7a69a);
+  --app-chart-8: light-dark(#5c6bc0, #a3acf0);
+  --app-chart-9: light-dark(#7cb342, #b8e27a);
+}
+
+/* 3. Styles globaux ------------------------------------------------------- */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  color: #222;
-  background: #f7f7f9;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface);
+}
+
+/* Les titres utilisent la police « marque » (serif) pour donner du caractère. */
+h1,
+h2,
+.brand {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
 }
 
 a {
-  color: #1f3a5f;
+  color: var(--mat-sys-primary);
 }
 
-code {
-  padding: 0.1rem 0.3rem;
-  background: #eceef3;
-  border-radius: 4px;
+/* Carte « panneau » réutilisée sur toutes les pages. */
+.panel {
+  padding: 1.25rem;
+  border-radius: var(--app-radius);
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  font: var(--mat-sys-title-medium);
+}
+
+/* Grilles responsive utilisées par les pages multi-panneaux. */
+.grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.grid--stats {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+
+/* Ligne de formulaire : les champs se placent côte à côte s'il y a la place. */
+.form-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  > * {
+    flex: 1 1 200px;
+  }
+}
+
+/* Tables Material : ligne cliquable + zone de défilement horizontal sur mobile. */
+.table-wrapper {
+  position: relative;
+  overflow-x: auto;
+  border-radius: var(--app-radius);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+tr.clickable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Bouton « danger » (suppression). */
+.mat-mdc-button-base.danger {
+  --mat-button-filled-container-color: var(--app-danger);
+  --mat-button-filled-label-text-color: #fff;
+  --mat-button-text-label-text-color: var(--app-danger);
+  --mat-icon-button-icon-color: var(--app-danger);
+}
+
+/* Snackbars colorées (voir NotificationService). */
+.snack-success {
+  --mat-snack-bar-container-color: var(--app-success);
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.snack-error {
+  --mat-snack-bar-container-color: var(--app-danger);
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+/* Transition douce entre deux pages (withViewTransitions dans app.config.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
 }

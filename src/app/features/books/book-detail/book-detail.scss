@@ -1,0 +1,96 @@
+.breadcrumb {
+  margin-bottom: 1rem;
+}
+
+/* Grille à 2 colonnes : fiche + disponibilité, puis onglets sur toute la largeur. */
+.layout {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+}
+
+.tabs {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.cover {
+  width: 140px;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font:
+    2.5rem 'DM Serif Display',
+    serif;
+  color: #fff;
+  background: linear-gradient(145deg, var(--app-chart-1), var(--app-chart-4));
+  box-shadow: var(--mat-sys-level2);
+}
+
+.cover[data-genre='POLICIER'],
+.cover[data-genre='FANTASY'] {
+  background: linear-gradient(145deg, var(--app-chart-4), var(--app-chart-5));
+}
+.cover[data-genre='SCIENCE_FICTION'] {
+  background: linear-gradient(145deg, var(--app-chart-6), var(--app-chart-1));
+}
+.cover[data-genre='AVENTURE'],
+.cover[data-genre='CONTE'] {
+  background: linear-gradient(145deg, var(--app-chart-2), var(--app-chart-5));
+}
+
+.hero__body {
+  flex: 1;
+  min-width: 240px;
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+  }
+}
+
+.author {
+  margin: 0.25rem 0 1rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.summary {
+  padding: 1rem 0.25rem;
+  line-height: 1.6;
+}
+
+.other {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+  }
+
+  span:first-of-type {
+    flex: 1;
+  }
+}

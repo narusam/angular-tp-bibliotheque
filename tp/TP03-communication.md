@@ -1,61 +1,33 @@
-# TP 3 · Communication entre composants
+# Exercice 3 · Communication : noter les livres
 
-**Durée indicative** : 2 h · **Prérequis** : TP 2 · **Branche** : `tp-03`
+**Durée** : 2 h · **Branche** : `ex-03`
 
 ## 🎯 Objectifs
 
-- Connaître les 4 grandes façons de faire communiquer des composants.
-- Partager un état entre composants **non liés** grâce à un service.
-- Implémenter ce service une fois avec des **signals**, une fois avec un **BehaviorSubject**,
-  et comparer.
+- Écrire un composant à liaison bidirectionnelle avec `model()`.
+- Partager un état entre des composants éloignés avec un service à signals.
+- Comparer service à signals et `BehaviorSubject`.
 
-## 📚 Notions
+## 📖 À lire d'abord
 
-Parent → enfant (`input`), enfant → parent (`output`), two-way (`model`), service
-`providedIn: 'root'`, `inject()`, état privé en écriture / public en lecture
-(`asReadonly()`, `asObservable()`), `BehaviorSubject`, `async` pipe.
-
-## 🚦 Point de départ
-
-Ta liste de livres du TP 2 avec les favoris gérés dans `BookListPage`.
+`features/lab/` (toutes les démos), `core/services/reading-list.service.ts`.
 
 ## 🪜 Étapes
 
-1. **Le problème** : ajoute dans l'en-tête de `App` un badge « ⭐ N » qui doit afficher le
-   nombre de favoris. Constate que l'en-tête et `BookListPage` ne sont pas parent/enfant.
-2. **Service signals** : crée `core/services/favorites.store.ts`.
-   - un signal **privé** `_ids` (un `Set<number>` ou un tableau) ;
-   - une exposition **publique en lecture seule** (`ids`, `count`) ;
-   - des méthodes `toggle(book)`, `isFavorite(id)`, `clear()`.
-   Branche l'en-tête et la liste dessus. Le state ne vit plus dans la page.
-3. **Persistance** : avec un `effect`, sauvegarde les favoris dans `localStorage` et
-   recharge-les au démarrage du service.
-4. **Version RxJS** : crée `favorites-rx.store.ts` avec un `BehaviorSubject<number[]>`
-   privé et un `favorites$` public (`asObservable()`). Dans un composant de test (ou une
-   branche), affiche le compteur avec le pipe `async`.
-5. **Comparaison** : écris dans `NOTES.md` un tableau signals vs BehaviorSubject :
-   lecture de la valeur courante, dérivation (`computed` vs `map`), nettoyage, cas où
-   chacun est préférable.
-6. **Filtre** : un composant `BookFilter` (enfant de la page) avec un champ texte en
-   `model<string>()`. La page filtre la liste avec un `computed`.
-
-## 💡 Indices
-
-<details><summary>Pourquoi exposer en lecture seule ?</summary>
-
-Si n'importe quel composant peut faire `store.ids.set(...)`, impossible de savoir qui modifie
-l'état. Seules les méthodes du service doivent pouvoir écrire.
-</details>
-
-<details><summary>Mon signal ne déclenche pas de mise à jour avec un Set</summary>
-
-`update(s => { s.add(id); return s; })` renvoie **la même référence** : Angular considère
-que rien n'a changé. Que faut-il renvoyer à la place ?
-</details>
+1. Crée `shared/components/star-rating` avec `readonly value = model(0)` : 5 étoiles
+   cliquables (`star` / `star_border`). Un input `readonly = input(false)` désactive le clic.
+2. Crée `core/services/rating.service.ts` (`providedIn: 'root'`) qui stocke les notes dans un
+   `signal<Record<number, number>>` persisté en `localStorage`, avec `rate(bookId, note)` et
+   `ratingOf(bookId)`.
+3. Dans la fiche livre, affiche `<app-star-rating [(value)]="..." />` lié à la note du livre.
+   Indice : `linkedSignal` initialisé depuis le service, et un `effect` ou un `(valueChange)`
+   pour enregistrer.
+4. Dans la liste des livres, ajoute une colonne « Note » en lecture seule.
+5. Bonus : réécris `RatingService` avec un `BehaviorSubject` et compare dans `NOTES.md`
+   (lecture de la valeur courante, abonnement, nettoyage).
 
 ## ✅ Critères de réussite
 
-- [ ] Le badge de l'en-tête et la liste restent synchronisés.
-- [ ] Aucun composant ne peut modifier directement l'état du store.
-- [ ] Les favoris survivent à un rechargement de la page.
-- [ ] Tu sais dire quand choisir un `input` plutôt qu'un service.
+- Noter un livre dans la fiche met à jour la colonne de la liste sans recharger.
+- Le composant `StarRating` ne connaît pas `RatingService`.
+- Tu sais expliquer la différence entre `[value]` + `(valueChange)` et `[(value)]`.

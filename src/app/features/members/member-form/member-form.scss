@@ -1,0 +1,30 @@
+.form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 900px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.radio {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.contact {
+  align-items: start;
+
+  .remove {
+    flex: 0 0 auto;
+    margin-top: 8px;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

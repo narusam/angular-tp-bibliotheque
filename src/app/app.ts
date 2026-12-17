@@ -1,15 +1,18 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Shell } from './layout/shell/shell';
+import { ThemeService } from './core/services/theme.service';
 
+/**
+ * Composant racine : il délègue toute la mise en page au `Shell`
+ * (barre d'outils + menu latéral + <router-outlet>).
+ */
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
-  templateUrl: './app.html',
+  imports: [Shell],
+  template: `<app-shell />`,
 })
 export class App {
-  protected readonly title = signal('Bibliothèque');
-
-  // À supprimer au TP 1, quand la page d'accueil aura sa propre route.
-  protected readonly showWelcome = signal(true);
+  // Injecter le ThemeService ici le crée dès le démarrage : son `effect` applique
+  // immédiatement le thème sauvegardé.
+  private readonly theme = inject(ThemeService);
 }
