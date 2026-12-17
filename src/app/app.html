@@ -1,0 +1,16 @@
+<header class="app-header">
+  <span class="logo">📚 {{ title() }}</span>
+  <!-- TP 4 : la navigation (routerLink, routerLinkActive) viendra ici -->
+</header>
+
+<main class="app-main">
+  @if (showWelcome()) {
+    <section class="welcome">
+      <h1>Bienvenue dans {{ title() }}</h1>
+      <p>Le squelette est prêt. Ouvre <code>tp/TP01-setup.md</code> pour commencer.</p>
+    </section>
+  }
+  <router-outlet />
+</main>
+
+<footer class="app-footer">TP Angular · API simulée sur <code>/api</code></footer>
