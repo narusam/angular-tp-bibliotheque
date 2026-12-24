@@ -24,7 +24,7 @@ describe('BookService', () => {
   // Vérifie qu'aucune requête inattendue n'est restée sans réponse.
   afterEach(() => http.verify());
 
-  it('traduit les critères en paramètres json-server et lit X-Total-Count', async () => {
+  it('traduit les critères en paramètres d’URL et lit X-Total-Count', async () => {
     const criteria: BookCriteria = {
       query: 'lune',
       genre: 'SCIENCE_FICTION',

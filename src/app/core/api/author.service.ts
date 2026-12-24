@@ -18,7 +18,7 @@ export class AuthorService {
     return this.http.get<Author[]>(this.url, { params: { _sort: 'lastName', _order: 'asc' } });
   }
 
-  /** `_embed=books` : json-server ajoute le tableau des livres dont `authorId` vaut cet id. */
+  /** `_embed=books` : l'API ajoute le tableau des livres dont `authorId` vaut cet id. */
   getWithBooks(id: number): Observable<AuthorWithBooks> {
     return this.http.get<AuthorWithBooks>(`${this.url}/${id}`, { params: { _embed: 'books' } });
   }

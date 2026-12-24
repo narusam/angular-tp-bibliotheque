@@ -43,5 +43,5 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Fausse API : db.json est réécrit par json-server, seul db.seed.json est versionné
-/mock-api/db.json
+# Backend Spring Boot (Maven)
+/backend/target/

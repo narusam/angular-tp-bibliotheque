@@ -86,6 +86,7 @@ Les commentaires du code expliquent le **pourquoi** ; ce guide sert de carte.
 | Services HTTP, `HttpParams`, `observe: 'response'` (en-têtes) | `core/api/book.service.ts` |
 | `InjectionToken` avec valeur par défaut | `core/api/api-url.token.ts` |
 | Intercepteurs fonctionnels | `core/http/loading.interceptor.ts`, `core/http/error.interceptor.ts` |
+| Données mockées : intercepteur qui répond à la place du serveur | `core/mock/mock-api.interceptor.ts` |
 | `switchMap` (annulation), `catchError`, `finalize` | `features/books/book-list/book-list.ts` |
 | `debounceTime`, `distinctUntilChanged`, `takeUntilDestroyed(destroyRef)` | `features/books/book-filters/book-filters.ts` |
 | Enchaîner des appels (`switchMap` puis `map`) | `core/api/loan.service.ts` |
@@ -93,6 +94,9 @@ Les commentaires du code expliquent le **pourquoi** ; ce guide sert de carte.
 | `toSignal`, `toObservable` | `book-list.ts`, `book-detail.ts`, `layout/shell/shell.ts` |
 | `Subject` + `scan` + pipe `async` | `features/lab/lab-bus.service.ts`, `features/lab/siblings.ts` |
 | `takeUntilDestroyed()` dans le constructeur | `features/members/member-list/member-list.ts` |
+
+Pour pratiquer ces notions face à un vrai serveur (lenteur, pannes, temps réel), suis le
+[tutoriel RxJS](../tutoriel-rxjs/README.md).
 
 ## Formulaires
 

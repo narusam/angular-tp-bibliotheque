@@ -19,7 +19,7 @@ Réponds toujours **en français**.
   ou s'il travaille un exercice de `tp/`, donne des pistes et du code dans ta réponse, et
   laisse-le taper. **Ne donne pas la solution complète d'un exercice qui n'a pas été demandée.**
 - Lancer les commandes de diagnostic (`npm run build`, `npm test`, `git diff`,
-  `curl localhost:3000/api/...`).
+  `curl localhost:8080/api/lab/...`).
 
 Avant une modification qui touche beaucoup de fichiers, annonce ton plan en quelques lignes.
 
@@ -60,20 +60,21 @@ Avant une modification qui touche beaucoup de fichiers, annonce ton plan en quel
 - `src/app/layout/` : le shell (barre d'outils, menu latéral).
 - `src/app/features/` : un dossier par page ou fonctionnalité (dashboard, books, authors,
   members, loans, reading-list, lab, not-found).
-- `mock-api/` : fausse API REST (json-server 0.17) qui imite un backend Spring Boot.
-  - `db.seed.json` : données de départ (versionné). `db.json` : copie modifiée par l'API.
-  - Routes : `/api/books`, `/api/authors`, `/api/members`, `/api/loans`.
-  - Filtres utiles : `?q=texte`, `?authorId=2`, `?availableCopies_gte=1`, `?_expand=author`,
-    `?_embed=books`, `?_page=1&_limit=5` (total dans l'en-tête `X-Total-Count`),
-    `?_sort=title&_order=asc`.
-  - Latence simulée de 500 ms pour rendre visibles les chargements et les resolvers.
-- `proxy.conf.json` : `ng serve` redirige `/api` vers `http://localhost:3000`.
+- `src/app/core/mock/` : données mockées des livres, auteurs, membres et emprunts.
+  - `mock-data.ts` : données de départ. `mock-database.ts` : copie en mémoire, perdue au rechargement.
+  - `mock-api.interceptor.ts` répond à `/api/books|authors|members|loans` sans appel réseau, avec les
+    paramètres `q`, `champ=valeur`, `champ_gte`, `_expand`, `_embed`, `_page`, `_limit`, `_sort`, `_order`.
+- `backend/` : API Spring Boot 4 (Java 17+), en mémoire, sans base de données, sous `/api/lab`.
+  Elle ne sert qu'au tutoriel RxJS.
+- `proxy.conf.json` : `ng serve` redirige `/api` vers Spring Boot (`http://localhost:8080`).
+- `tutoriel-rxjs/` : tutoriel guidé. Sami y écrit la page `src/app/features/rxjs-lab/` en copiant le
+  code. **Ne crée pas ces fichiers d'avance** et ne donne pas la solution d'un exercice sans demande.
 - `tp/` : exercices progressifs pour pratiquer sur ce code.
 
 ## Commandes
 
-- `npm run dev` : API (port 3000) + Angular (port 4200).
-- `npm run api:reset` : remet les données de départ.
+- `npm start` : Angular (port 4200).
+- Dans `backend/` : `.\mvnw.cmd spring-boot:run` (port 8080), `.\mvnw.cmd test` (sous Windows).
 - `npm test -- --watch=false` : tests unitaires (Vitest).
 - `npm run build` : build de production.
 
@@ -81,4 +82,5 @@ Avant une modification qui touche beaucoup de fichiers, annonce ton plan en quel
 
 - `/explique <fichier ou notion>` : explication guidée d'un fichier ou d'une notion du projet.
 - `/tp N` : présente l'exercice N et accompagne Sami étape par étape.
+- `/rxjs N` : accompagne Sami sur l'étape N du tutoriel RxJS.
 - `/review` : relit le code modifié et donne un retour de mentor.

@@ -21,6 +21,7 @@ import {
 import { routes } from './app.routes';
 import { errorInterceptor } from './core/http/error.interceptor';
 import { loadingInterceptor } from './core/http/loading.interceptor';
+import { mockApiInterceptor } from './core/mock/mock-api.interceptor';
 import { FrenchPaginatorIntl } from './core/paginator-intl';
 
 // Données de formatage françaises pour les pipes `date`, `number`, `currency`...
@@ -54,7 +55,12 @@ export const appConfig: ApplicationConfig = {
     // HttpClient avec l'API fetch du navigateur et nos intercepteurs fonctionnels.
     // L'ORDRE compte : pour la requête, loading passe avant error ; pour la réponse,
     // c'est l'inverse (comme des poupées russes).
-    provideHttpClient(withFetch(), withInterceptors([loadingInterceptor, errorInterceptor])),
+    // mockApiInterceptor est le dernier : il répond à la place du serveur pour les livres,
+    // auteurs, membres et emprunts. Retire-le le jour où un vrai backend offre ces routes.
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([loadingInterceptor, errorInterceptor, mockApiInterceptor]),
+    ),
 
     // Langue française pour les pipes et le datepicker.
     { provide: LOCALE_ID, useValue: 'fr-FR' },

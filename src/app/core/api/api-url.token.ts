@@ -11,5 +11,6 @@ import { InjectionToken } from '@angular/core';
  */
 export const API_URL = new InjectionToken<string>('API_URL', {
   providedIn: 'root',
-  factory: () => '/api', // le proxy de `ng serve` redirige /api vers json-server (port 3000)
+  // Ces appels sont interceptés par `core/mock/mock-api.interceptor.ts` (données mockées).
+  factory: () => '/api',
 });

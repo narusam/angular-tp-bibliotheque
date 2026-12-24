@@ -22,12 +22,12 @@ export class BookService {
 
   /**
    * Recherche paginée côté serveur.
-   * Traduit nos critères en paramètres json-server : `q`, `genre`, `_page`, `_limit`, `_sort`...
+   * Traduit nos critères en paramètres d'URL : `q`, `genre`, `_page`, `_limit`, `_sort`...
    */
   search(criteria: BookCriteria): Observable<Page<Book>> {
     // HttpParams est immuable : chaque `set` renvoie un NOUVEL objet, d'où les réaffectations.
     let params = new HttpParams()
-      .set('_page', criteria.pageIndex + 1) // json-server compte les pages à partir de 1
+      .set('_page', criteria.pageIndex + 1) // l'API compte les pages à partir de 1
       .set('_limit', criteria.pageSize)
       .set('_expand', 'author'); // joint l'auteur à chaque livre (book.author)
 
@@ -38,7 +38,7 @@ export class BookService {
       params = params.set('genre', criteria.genre);
     }
     if (criteria.onlyAvailable) {
-      params = params.set('availableCopies_gte', 1); // opérateur json-server « >= »
+      params = params.set('availableCopies_gte', 1); // suffixe _gte : « >= »
     }
     if (criteria.sortField && criteria.sortDirection) {
       params = params.set('_sort', criteria.sortField).set('_order', criteria.sortDirection);
