@@ -43,7 +43,7 @@ export interface Book {
   authorId: number;
   summary: string;
   /**
-   * Présent seulement si on demande `?_expand=author` à json-server.
+   * Présent seulement si on demande `?_expand=author` à l'API.
    * Le `?` rend la propriété optionnelle : il faudra la tester avant de l'utiliser.
    */
   author?: Author;

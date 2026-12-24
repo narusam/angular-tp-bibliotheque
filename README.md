@@ -3,7 +3,8 @@
 Application **complète** de gestion de bibliothèque (livres, auteurs, membres, emprunts)
 écrite en **Angular 22** moderne avec **Angular Material**, pour apprendre en lisant du vrai
 code. Tout le code pertinent est **commenté en français** : le *pourquoi*, pas seulement le *quoi*.
-Elle est branchée sur une **fausse API REST** qui imite un backend Spring Boot.
+Ses données sont **mockées dans Angular** : aucun serveur à lancer. Une petite **API Spring Boot**
+sert au [tutoriel RxJS](tutoriel-rxjs/README.md).
 
 Ce que tu y trouves :
 
@@ -26,6 +27,7 @@ Ce que tu y trouves :
 ## Prérequis
 
 - Node.js 22 LTS (ou plus récent) et npm
+- Un JDK 17 ou plus récent, seulement pour le tutoriel RxJS (Maven n'est pas nécessaire)
 - Claude Code (facultatif, recommandé) : https://code.claude.com/docs
 - Un éditeur (VS Code + extension Angular Language Service recommandés)
 
@@ -33,18 +35,23 @@ Ce que tu y trouves :
 
 ```bash
 npm install
-npm run dev
+npm start
 ```
 
 - Application : http://localhost:4200
-- API : http://localhost:3000/api/books (ou via Angular : http://localhost:4200/api/books)
+
+Pour le tutoriel RxJS, lance aussi Spring Boot dans un second terminal (port 8080) :
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+Sous macOS ou Linux : `./mvnw spring-boot:run`.
 
 | Commande | Rôle |
 |----------|------|
-| `npm run dev` | lance l'API et Angular ensemble |
-| `npm start` | Angular seul (`ng serve`, avec le proxy `/api`) |
-| `npm run api` | API seule (json-server, port 3000, latence 500 ms) |
-| `npm run api:reset` | remet les données de départ |
+| `npm start` | lance l'application (`ng serve`, avec le proxy `/api` vers Spring Boot) |
 | `npm test` | tests unitaires (Vitest) |
 | `npm run build` | build de production |
 
@@ -70,33 +77,42 @@ npm run dev
 
 ```
 src/app/
-  core/       modèles, services HTTP (api/), intercepteurs (http/), guards, services transverses
+  core/       modèles, services HTTP (api/), données mockées (mock/), intercepteurs (http/),
+              guards, services transverses
   shared/     composants de présentation, graphiques, pipes, validateurs de formulaires
   layout/     shell : barre d'outils, menu latéral, thème
   features/   un dossier par fonctionnalité (dashboard, books, authors, members, loans, ...)
-mock-api/     fausse API REST (json-server)
+backend/      API Spring Boot en mémoire, pour le tutoriel RxJS
+tutoriel-rxjs/  tutoriel guidé : RxJS avec Spring Boot, code à copier/coller
 docs/         GUIDE.md : où trouver chaque notion
 tp/           8 exercices pour modifier et étendre l'application
-.claude/      commandes /explique, /tp et /review pour Claude Code
+.claude/      commandes /explique, /tp, /rxjs et /review pour Claude Code
 ```
 
-## La fausse API
+## D'où viennent les données ?
 
-Fichiers dans [`mock-api/`](mock-api) : `db.seed.json` contient les données de départ, copiées
-dans `db.json` au premier lancement (ce dernier n'est pas versionné, car l'API l'écrit
-à chaque `POST`, `PUT`, `PATCH` ou `DELETE`).
+**L'application** (livres, auteurs, membres, emprunts) utilise des données mockées. Les services
+appellent `/api/books` avec `HttpClient` comme d'habitude, et
+[`mock-api.interceptor.ts`](src/app/core/mock/mock-api.interceptor.ts) répond à la place du serveur.
 
-| Ressource | Exemples |
-|-----------|----------|
-| `/api/books` | `GET /api/books?q=lune`, `GET /api/books?genre=ROMAN`, `GET /api/books/3?_expand=author` |
-| `/api/authors` | `GET /api/authors/5?_embed=books` |
-| `/api/members` | `GET /api/members` |
-| `/api/loans` | `GET /api/loans?memberId=1&_expand=book` |
+- Les données de départ sont dans [`mock-data.ts`](src/app/core/mock/mock-data.ts).
+- Créer, modifier et supprimer fonctionne, mais **recharger la page (F5) remet tout à zéro**.
+- Ces appels n'apparaissent pas dans l'onglet Réseau : rien ne part vraiment.
+- Paramètres compris : `q`, `champ=valeur`, `champ_gte`, `_sort`, `_order`, `_page`, `_limit`
+  (total dans l'en-tête `X-Total-Count`), `_expand`, `_embed`.
 
-Pagination et tri : `?_page=1&_limit=5` (total dans l'en-tête `X-Total-Count`),
-`?_sort=title&_order=asc`. Les routes `/api/...` reproduisent le préfixe d'un backend
-Spring Boot ; le jour où tu brancheras le vrai backend, seuls `proxy.conf.json` et la
-traduction des réponses dans `core/api/` devront changer.
+**Le tutoriel RxJS** utilise l'API Spring Boot de [`backend/`](backend), sous `/api/lab` :
+
+| Point d'entrée | Particularité |
+|---|---|
+| `GET /api/lab/books?q=` | plus le texte est court, plus c'est lent |
+| `GET /api/lab/books/{id}`, `/authors`, `/authors/{id}` | données simples, 404 si l'id est inconnu |
+| `GET /api/lab/stats` | compte les appels reçus |
+| `GET`, `POST`, `DELETE /api/lab/loans` | la création dure 1,5 s |
+| `GET /api/lab/unstable` | échoue deux fois sur trois (503) |
+| `GET /api/lab/slow` | répond après 5 s |
+| `POST /api/lab/exports`, `GET /api/lab/exports/{id}` | tâche longue de 8 s |
+| `GET /api/lab/notifications/stream` | temps réel (SSE), un message toutes les 2 s |
 
 ## Apprendre avec Claude Code
 
@@ -105,6 +121,7 @@ Lance `claude` à la racine du projet (il lit [`CLAUDE.md`](CLAUDE.md) et joue l
 - **`/explique src/app/features/books/book-list/book-list.ts`** ou **`/explique resolvers`** :
   visite guidée d'un fichier ou d'une notion ;
 - **`/tp 3`** : accompagnement pas à pas sur l'exercice 3 de [`tp/`](tp/README.md) ;
+- **`/rxjs 2`** : accompagnement sur l'étape 2 du [tutoriel RxJS](tutoriel-rxjs/README.md) ;
 - **`/review`** : relecture de mentor de tes modifications.
 
 Claude peut aussi modifier le code si tu le lui demandes (« ajoute une colonne ISBN »). Pour

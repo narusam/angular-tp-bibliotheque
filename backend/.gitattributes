@@ -1,0 +1,3 @@
+# Windows veut des fins de ligne CRLF pour .cmd, Linux et macOS veulent LF pour mvnw.
+/mvnw text eol=lf
+*.cmd text eol=crlf

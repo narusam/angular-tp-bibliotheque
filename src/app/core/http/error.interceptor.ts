@@ -23,8 +23,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
 function messageFor(error: HttpErrorResponse): string {
   switch (error.status) {
-    case 0:
-      return "Impossible de joindre l'API. As-tu lancé `npm run dev` ?";
+    case 0: // aucune réponse du tout
+    case 502: // le proxy de `ng serve` ne trouve pas Spring Boot
+    case 504:
+      return "Impossible de joindre l'API. Spring Boot est-il lancé (dossier backend) ?";
     case 404:
       return "La ressource demandée n'existe pas (404).";
     case 400:
